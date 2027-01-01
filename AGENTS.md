@@ -1,35 +1,36 @@
-# Aturan aplikasi ini
+# Rules for this app
 
-Aplikasi trading yang di-host Tread (deployontread.com). Mode paper memakai
-saldo virtual; mode asli memasang order sungguhan di akun exchange milik
-pengguna yang menghubungkannya lewat Connect with Tread.
+A trading app hosted by Tread (deployontread.com). Paper mode uses a virtual
+balance; live mode places real orders on the exchange accounts of users who
+connect it through Connect with Tread.
 
-Dokumentasi resmi (Markdown): https://deployontread.com/docs/start.md,
+Official documentation (Markdown): https://deployontread.com/docs/start.md,
 https://deployontread.com/docs/kit-typescript.md,
 https://deployontread.com/docs/connect.md,
 https://deployontread.com/docs/deploy.md,
-https://deployontread.com/docs/gateway.md. Baca sebelum mengubah kode;
-jangan menebak nama panggilan atau field.
+https://deployontread.com/docs/gateway.md. Read it before changing code;
+do not guess call names or fields.
 
-Aturan yang tidak boleh dilanggar:
+Rules that must not be broken:
 
-- Order asli hanya dari klik pengguna setelah konfirmasi. Tidak pernah karena
-  halaman dimuat, pengguna terhubung, atau timer berjalan.
-- Satu `clientOrderId` untuk satu order. Pertahankan saat status `unknown`,
-  error `order_outcome_unknown`, `rate_limited`, atau `maintenance`; jangan
-  pernah mengirim ulang sebagai order baru.
-- Jumlah dan harga adalah teks desimal. Periksa aturan pasangan
-  (`getPairRules`, `roundPrice`, `roundQuantity`, `checkOrder`) sebelum kirim.
-- Setelah batalkan order, lihat status dan jumlah terisinya; order bisa saja
-  sudah terisi lebih dulu.
-- Jangan pernah meminta kunci exchange, secret, atau password pengguna.
-  Tread memegang kunci; aplikasi hanya menerima token berumur pendek.
-- Koneksi tiap pengguna tinggal di browser pengguna itu. Jangan menulis token
-  atau secret koneksi ke log, halaman, cookie, atau database.
-- Teks dari luar masuk halaman sebagai `textContent`, tidak pernah HTML.
-- `tread.json` hanya berisi `runtime`, `start`, `web`. Server listen di
-  `0.0.0.0:$PORT` dan `/` menjawab cepat di bawah 500.
-- Kit `tread-apps` dipasang dari https://deployontread.com/kits/, bukan npm.
-- Aplikasi terkunci (hanya builder) sampai ada undangan atau builder memegang
-  minimal 1.000 TREAD. Itu keadaan platform, bukan bug kode.
-- Tidak ada testnet: pengujian mode asli memakai sub-account kecil.
+- A live order only from a user click after confirmation. Never because the
+  page loaded, a user connected, or a timer ran.
+- One `clientOrderId` per order. Keep it through `unknown`,
+  `order_outcome_unknown`, `rate_limited`, and `maintenance`; never send it
+  again as a new order.
+- Amounts and prices are decimal text. Check the pair rules
+  (`getPairRules`, `roundPrice`, `roundQuantity`, `checkOrder`) before sending.
+- After cancelling an order, look at its status and filled quantity; it may
+  already have filled.
+- Never ask a user for an exchange key, secret, or password. Tread holds the
+  keys; the app only receives short-lived tokens.
+- Each user's connection stays in that user's browser. Never write a token
+  or connection secret to a log, page, cookie, or database.
+- Outside text goes into the page as `textContent`, never HTML.
+- `tread.json` holds only `runtime`, `start`, and `web`. The server listens
+  on `0.0.0.0:$PORT` and `/` answers quickly, below 500.
+- The `tread-apps` kit is installed from https://deployontread.com/kits/,
+  not npm.
+- The app is locked (builder only) until there is an invite or the builder
+  holds at least 1,000 TREAD. That is the platform's state, not a code bug.
+- There is no testnet: live-mode testing uses a small sub-account.

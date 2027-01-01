@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Trading Crypto — Paper &amp; Asli via Tread</title>
+<title>Crypto Trading — Paper &amp; Live via Tread</title>
 <style>
   :root{
     --bg:#0b0f14; --card:#131a22; --card2:#182230; --line:#22303f;
@@ -90,185 +90,185 @@
   <header>
     <div>
       <h1>Trading Crypto</h1>
-      <p class="sub"><span class="dot" id="dot"></span><span id="status">Mengambil harga live…</span></p>
+      <p class="sub"><span class="dot" id="dot"></span><span id="status">Loading live prices…</span></p>
     </div>
-    <span class="badge" id="mode-badge">MODE PAPER — SALDO VIRTUAL</span>
+    <span class="badge" id="mode-badge">PAPER MODE — VIRTUAL BALANCE</span>
   </header>
 
-  <nav class="tabs" aria-label="Pilih mode">
+  <nav class="tabs" aria-label="Choose mode">
     <button type="button" id="tab-paper" aria-pressed="true">Paper (virtual)</button>
-    <button type="button" id="tab-live" class="live" aria-pressed="false">Asli (uang sungguhan)</button>
+    <button type="button" id="tab-live" class="live" aria-pressed="false">Live (real money)</button>
   </nav>
 
   <div id="paper-mode">
 
   <section class="card" style="margin-bottom:14px">
     <div class="stats">
-      <div class="stat"><div class="k">Saldo virtual (USDT)</div><div class="v" id="cash">—</div></div>
-      <div class="stat"><div class="k">Nilai portofolio</div><div class="v" id="equity">—</div></div>
-      <div class="stat"><div class="k">Untung / rugi total</div><div class="v" id="pnl">—</div></div>
-      <div class="stat"><div class="k">Modal awal virtual</div><div class="v">$10.000</div></div>
+      <div class="stat"><div class="k">Virtual balance (USDT)</div><div class="v" id="cash">—</div></div>
+      <div class="stat"><div class="k">Portfolio value</div><div class="v" id="equity">—</div></div>
+      <div class="stat"><div class="k">Total profit / loss</div><div class="v" id="pnl">—</div></div>
+      <div class="stat"><div class="k">Starting virtual capital</div><div class="v">$10,000</div></div>
     </div>
   </section>
 
   <div class="grid">
     <section class="card">
-      <h2>Pilih koin</h2>
+      <h2>Choose a coin</h2>
       <div class="pairs" id="pairs"></div>
       <div class="bigprice" id="bigprice">—</div>
       <div><span class="chg" id="chg24">—</span> <span class="sub" id="pairname"></span></div>
-      <canvas id="chart" width="900" height="360" aria-label="Grafik harga 24 jam terakhir"></canvas>
-      <p class="sub">Grafik harga per jam, 24 jam terakhir. Harga diperbarui tiap 5 detik dari API publik Binance.</p>
+      <canvas id="chart" width="900" height="360" aria-label="Price chart, last 24 hours"></canvas>
+      <p class="sub">Hourly prices for the last 24 hours. Prices refresh every 5 seconds from the public Binance API.</p>
     </section>
 
     <section class="card">
-      <h2>Beli / jual (virtual)</h2>
-      <label for="amount">Jumlah dalam USDT</label>
+      <h2>Buy / sell (virtual)</h2>
+      <label for="amount">Amount in USDT</label>
       <input id="amount" inputmode="decimal" autocomplete="off" value="100" />
       <div class="quick">
         <button type="button" data-pct="10">10%</button>
         <button type="button" data-pct="25">25%</button>
         <button type="button" data-pct="50">50%</button>
-        <button type="button" data-pct="100">Semua</button>
+        <button type="button" data-pct="100">All</button>
       </div>
-      <p class="sub" id="estimate">Perkiraan dapat: —</p>
-      <p class="sub">Biaya simulasi 0,1% per transaksi, seperti fee spot pada umumnya.</p>
+      <p class="sub" id="estimate">Estimated receive: —</p>
+      <p class="sub">Simulated 0.1% fee per trade, like a typical spot fee.</p>
       <div class="trade">
-        <button id="buy" type="button">BELI</button>
-        <button id="sell" type="button">JUAL</button>
+        <button id="buy" type="button">BUY</button>
+        <button id="sell" type="button">SELL</button>
       </div>
       <p class="msg" id="msg" role="status"></p>
-      <button class="danger" id="reset" type="button">Reset saldo virtual ke $10.000</button>
+      <button class="danger" id="reset" type="button">Reset virtual balance to $10,000</button>
     </section>
   </div>
 
   <section class="card" style="margin-top:14px">
-    <h2>Kepemilikan</h2>
+    <h2>Holdings</h2>
     <div class="scroll"><table>
-      <thead><tr><th>Koin</th><th>Jumlah</th><th>Harga rata-rata beli</th><th>Harga sekarang</th><th>Nilai</th><th>Untung/rugi</th></tr></thead>
+      <thead><tr><th>Coin</th><th>Amount</th><th>Average buy price</th><th>Current price</th><th>Value</th><th>Profit/loss</th></tr></thead>
       <tbody id="holdings"></tbody>
     </table></div>
-    <p class="empty" id="holdings-empty">Belum punya koin. Beli dulu pakai saldo virtual di atas.</p>
+    <p class="empty" id="holdings-empty">No coins yet. Buy some with the virtual balance above.</p>
   </section>
 
   <section class="card" style="margin-top:14px">
-    <h2>Riwayat transaksi virtual</h2>
+    <h2>Virtual trade history</h2>
     <div class="scroll"><table>
-      <thead><tr><th>Waktu</th><th>Aksi</th><th>Koin</th><th>Harga</th><th>Jumlah koin</th><th>Total USDT</th></tr></thead>
+      <thead><tr><th>Time</th><th>Action</th><th>Coin</th><th>Price</th><th>Coin amount</th><th>Total USDT</th></tr></thead>
       <tbody id="history"></tbody>
     </table></div>
-    <p class="empty" id="history-empty">Belum ada transaksi.</p>
+    <p class="empty" id="history-empty">No trades yet.</p>
   </section>
 
   </div><!-- /paper-mode -->
 
   <div id="live-mode" hidden>
-    <p class="warn"><strong>Mode asli memakai uang sungguhan di akun exchange kamu sendiri.</strong>
-      Aplikasi ini tidak pernah melihat kunci exchange kamu dan tidak bisa menarik dana.
-      Order hanya terkirim dari klik kamu setelah konfirmasi. Tidak ada testnet:
-      untuk percobaan pertama pakai sub-account kecil, bukan akun utama.</p>
+    <p class="warn"><strong>Live mode uses real money in your own exchange account.</strong>
+      This app never sees your exchange keys and cannot withdraw funds.
+      Orders are sent only from your click after confirmation. There is no testnet:
+      for your first test, use a small sub-account, not your main account.</p>
 
     <section class="card" style="margin-top:14px">
-      <h2>1. Hubungkan akun Tread</h2>
-      <p class="sub" id="r-status" role="status">Memuat…</p>
+      <h2>1. Connect your Tread account</h2>
+      <p class="sub" id="r-status" role="status">Loading…</p>
       <div id="r-connect" style="margin-top:10px"></div>
       <div class="row" style="margin-top:10px">
-        <button type="button" class="smallbtn" id="r-change" hidden>Ganti akun yang diizinkan</button>
-        <button type="button" class="smallbtn" id="r-disconnect" hidden>Putuskan di tab ini</button>
+        <button type="button" class="smallbtn" id="r-change" hidden>Change allowed accounts</button>
+        <button type="button" class="smallbtn" id="r-disconnect" hidden>Disconnect in this tab</button>
       </div>
-      <p class="sub">Memutuskan di sini hanya melupakan koneksi di tab ini. Untuk mencabut akses aplikasi
-        sepenuhnya, hapus aksesnya di Tread. Koneksi berlaku 7 hari, lalu hubungkan lagi.</p>
+      <p class="sub">Disconnecting here only forgets the connection in this tab. To revoke the app’s access
+        completely, remove its access in Tread. A connection lasts 7 days, then connect again.</p>
     </section>
 
     <section class="card" style="margin-top:14px" id="r-trade-card" hidden>
-      <h2>2. Order asli</h2>
-      <label for="r-account">Akun exchange</label>
+      <h2>2. Live order</h2>
+      <label for="r-account">Exchange account</label>
       <select id="r-account"></select>
       <div class="row">
         <div>
-          <label for="r-market">Pasar</label>
+          <label for="r-market">Market</label>
           <select id="r-market">
             <option value="spot">Spot</option>
             <option value="perp">Perpetual</option>
           </select>
         </div>
         <div>
-          <label for="r-coin">Koin</label>
+          <label for="r-coin">Coin</label>
           <select id="r-coin">
             <option>BTC</option><option>ETH</option><option>SOL</option>
             <option>BNB</option><option>XRP</option><option>DOGE</option>
           </select>
         </div>
         <div>
-          <label for="r-type">Jenis order</label>
+          <label for="r-type">Order type</label>
           <select id="r-type">
             <option value="limit">Limit</option>
             <option value="market">Market</option>
           </select>
         </div>
       </div>
-      <p class="sub" id="r-price">Harga: —</p>
+      <p class="sub" id="r-price">Price: —</p>
       <div class="row">
         <div>
-          <label for="r-amount">Jumlah (mata uang pasangan)</label>
+          <label for="r-amount">Amount (quote currency)</label>
           <input id="r-amount" inputmode="decimal" autocomplete="off" value="10" />
         </div>
         <div id="r-limit-wrap">
-          <label for="r-limit">Harga limit</label>
+          <label for="r-limit">Limit price</label>
           <input id="r-limit" inputmode="decimal" autocomplete="off" />
         </div>
         <div>
-          <label for="r-cap">Batas maksimum per order</label>
+          <label for="r-cap">Maximum per order</label>
           <input id="r-cap" inputmode="decimal" autocomplete="off" value="50" />
         </div>
       </div>
       <label class="check" id="r-reduce-wrap" hidden>
         <input type="checkbox" id="r-reduce" />
-        <span>Reduce-only (perpetual): order hanya mengurangi posisi, tidak membuka posisi baru.</span>
+        <span>Reduce-only (perpetual): the order only reduces a position, it never opens a new one.</span>
       </label>
-      <p class="sub" id="r-estimate">Perkiraan jumlah koin: —</p>
-      <p class="sub">Leverage perpetual tidak diubah aplikasi ini; yang berlaku adalah pengaturan
-        akunmu di exchange. Periksa dulu di sana sebelum order perpetual.</p>
+      <p class="sub" id="r-estimate">Estimated coin amount: —</p>
+      <p class="sub">This app does not change perpetual leverage; your account settings
+        at the exchange apply. Check them there before a perpetual order.</p>
       <div class="trade">
-        <button id="r-buy" type="button">BELI ASLI</button>
-        <button id="r-sell" type="button">JUAL ASLI</button>
+        <button id="r-buy" type="button">BUY LIVE</button>
+        <button id="r-sell" type="button">SELL LIVE</button>
       </div>
       <p class="msg" id="r-msg" role="status"></p>
     </section>
 
     <section class="card" style="margin-top:14px" id="r-account-card" hidden>
-      <h2>Saldo, posisi &amp; order terbuka</h2>
-      <button type="button" class="smallbtn" id="r-refresh">Perbarui dari exchange</button>
+      <h2>Balances, positions &amp; open orders</h2>
+      <button type="button" class="smallbtn" id="r-refresh">Refresh from exchange</button>
       <div id="r-balances" style="margin-top:12px"></div>
       <div id="r-positions" style="margin-top:12px"></div>
-      <h2 style="margin-top:18px">Order terbuka</h2>
+      <h2 style="margin-top:18px">Open orders</h2>
       <div class="scroll"><table>
-        <thead><tr><th>Pasangan</th><th>Arah</th><th>Status</th><th>Jumlah</th><th>Terisi</th><th>Harga</th><th></th></tr></thead>
+        <thead><tr><th>Pair</th><th>Side</th><th>Status</th><th>Amount</th><th>Filled</th><th>Price</th><th></th></tr></thead>
         <tbody id="r-orders"></tbody>
       </table></div>
-      <p class="empty" id="r-orders-empty">Tidak ada order terbuka.</p>
+      <p class="empty" id="r-orders-empty">No open orders.</p>
     </section>
   </div><!-- /live-mode -->
 
   <footer>
-    Mode paper adalah latihan dengan saldo virtual; hasilnya bukan jaminan hasil trading sungguhan.
-    Mode asli berjalan lewat Tread: kamu memilih akun mana yang boleh dipakai aplikasi, bisa membatasi
-    pasar dan ukuran order di Tread, dan bisa mencabut akses kapan saja. Trading crypto berisiko,
-    termasuk kehilangan seluruh dana di akun yang kamu hubungkan.
+    Paper mode is practice with a virtual balance; its results do not guarantee real trading results.
+    Live mode runs through Tread: you choose which accounts the app may use, you can limit
+    markets and order sizes in Tread, and you can revoke access at any time. Crypto trading is risky,
+    including losing all funds in the account you connect.
   </footer>
 </div>
 
 <div class="modal" id="r-modal" hidden role="dialog" aria-modal="true" aria-labelledby="r-modal-title">
   <div class="box">
-    <h2 id="r-modal-title">Konfirmasi order uang asli</h2>
+    <h2 id="r-modal-title">Confirm real-money order</h2>
     <div class="detail" id="r-modal-detail"></div>
     <label class="check">
       <input type="checkbox" id="r-modal-check" />
-      <span>Saya paham ini order sungguhan dengan uang asli di akun saya, dan saya yang memintanya.</span>
+      <span>I understand this is a real order with real money in my account, and I am the one asking for it.</span>
     </label>
     <div class="actions">
-      <button type="button" id="r-cancel-confirm">Batal</button>
-      <button type="button" id="r-send" disabled>Kirim order asli</button>
+      <button type="button" id="r-cancel-confirm">Cancel</button>
+      <button type="button" id="r-send" disabled>Send live order</button>
     </div>
   </div>
 </div>

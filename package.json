@@ -1,1 +1,13 @@
-{"dependencies":{"tread-apps":"https://deployontread.com/kits/tread-apps-0.7.0.tgz"},"description":"Aplikasi trading untuk Deploy on Tread: mode paper dengan saldo virtual dan mode asli lewat Connect with Tread. Order asli hanya dari klik pengguna setelah konfirmasi.","name":"trading-tread-live","private":true,"scripts":{"start":"node server.mjs"},"type":"module","version":"1.0.0"}
+{
+  "dependencies": {
+    "tread-apps": "https://deployontread.com/kits/tread-apps-0.7.0.tgz"
+  },
+  "description": "Trading app for Deploy on Tread: paper mode with a virtual balance and live mode through Connect with Tread. Live orders only from a user click after confirmation.",
+  "name": "trading-tread-live",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

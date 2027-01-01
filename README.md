@@ -1,73 +1,74 @@
-# Trading Crypto untuk Deploy on Tread (Paper + Asli)
+# Crypto Trading for Deploy on Tread (Paper + Live)
 
-Aplikasi trading dua mode untuk https://deployontread.com:
+A two-mode trading app for https://deployontread.com:
 
-- **Mode paper (bawaan):** saldo virtual $10.000, harga live dari API publik
-  Binance, beli/jual virtual BTC, ETH, SOL, BNB, XRP, DOGE, kepemilikan,
-  untung/rugi, riwayat. Tanpa uang asli.
-- **Mode asli:** pengguna menghubungkan akunnya lewat **Connect with Tread**,
-  memilih akun exchange mana yang boleh dipakai aplikasi, lalu bisa order
-  spot/perpetual (limit/market) dengan uang sungguhan di akunnya sendiri.
-  Aplikasi tidak pernah melihat kunci exchange dan tidak bisa menarik dana.
+- **Paper mode (default):** $10,000 virtual balance, live prices from the
+  public Binance API, paper buy/sell for BTC, ETH, SOL, BNB, XRP, and DOGE,
+  holdings, profit/loss, and trade history. No real money.
+- **Live mode:** the user connects through **Connect with Tread**, chooses
+  which exchange accounts the app may use, and can place spot/perpetual
+  orders (limit/market) with real money in their own account. The app never
+  sees exchange keys and cannot withdraw funds.
 
-Pengaman mode asli: order hanya dari klik pengguna, layar konfirmasi berisi
-akun/exchange/pasangan/jumlah/perkiraan nilai plus centang paham, batas
-maksimum per order (bawaan 50, diatur pengguna), pemeriksaan aturan pasangan
-sebelum kirim, satu `clientOrderId` per order yang dipertahankan saat hasil
-belum pasti supaya tidak dobel, daftar order terbuka dengan tombol batalkan,
-saldo dan posisi dibaca dari exchange. Leverage tidak diubah aplikasi.
+Live-mode safeguards: orders only from a user click, a confirmation screen
+showing account, exchange, pair, amount, and estimated value plus an
+understanding checkbox, a maximum per order (default 50, set by the user),
+pair-rule checks before sending, one `clientOrderId` per order kept while
+the outcome is uncertain so it cannot double, an open-orders list with
+cancel buttons, and balances/positions read from the exchange. The app does
+not change leverage.
 
-## Isi folder
+## Files
 
-- `tread.json` — manifest Deploy on Tread (`runtime: node`, `web: true`)
-- `server.mjs` — server Node, listen di `0.0.0.0:$PORT`, menyajikan halaman
-  dan kit resmi; tidak memegang data pengguna
-- `index.html` — halaman aplikasi (dua mode)
-- `page.js` — mode paper
-- `live.js` — mode asli lewat kit resmi `tread-apps`
-- `package.json` — dependensi kit resmi dari
-  https://deployontread.com/kits/tread-apps-0.7.0.tgz (bukan dari npm)
-- `AGENTS.md` — aturan yang tidak boleh dilanggar saat mengubah aplikasi
+- `tread.json` — Deploy on Tread manifest (`runtime: node`, `web: true`)
+- `server.mjs` — Node server listening on `0.0.0.0:$PORT`, serving the page
+  and the official kit; it holds no user data
+- `index.html` — the app page (both modes)
+- `page.js` — paper mode
+- `live.js` — live mode through the official `tread-apps` kit
+- `package.json` — official kit dependency from
+  https://deployontread.com/kits/tread-apps-0.7.0.tgz (not from npm)
+- `AGENTS.md` — rules that must not be broken when changing the app
 
-## Deploy ke deployontread.com
+## Deploy to deployontread.com
 
-Menurut https://deployontread.com/docs/start.html dan
+Per https://deployontread.com/docs/start.html and
 https://deployontread.com/docs/deploy.html:
 
-1. Buat akun di https://app.tread.fi, buka Apps, tekan **New app**, beri nama.
-2. Push folder ini ke repo GitHub (publik atau privat).
-3. Di halaman aplikasi di Tread, tekan **Connect GitHub**, pilih repo dan
-   branch-nya, lalu **Save and deploy**. Setiap push berikutnya otomatis
-   men-deploy ulang.
-4. Aplikasi hidup di `https://<app-id>.deployontread.com`. Di halaman
-   aplikasinya kamu bisa memilih nama alamat, misalnya
-   `https://namaapp.deployontread.com`, setelah aplikasi terbuka.
+1. Create an account at https://app.tread.fi, open Apps, press **New app**,
+   and name it.
+2. Push this folder to a GitHub repository (public or private).
+3. On the app's page in Tread, press **Connect GitHub**, pick the repository
+   and branch, then **Save and deploy**. Every later push redeploys.
+4. The app lives at `https://<app-id>.deployontread.com`. On its page you can
+   choose a named address, such as `https://myapp.deployontread.com`, once
+   the app is open.
 
-Syarat diakses banyak orang:
+Requirements for other people to use it:
 
-- Siapa pun yang punya akun Tread bisa deploy, tetapi aplikasi **terkunci**
-  (hanya builder yang bisa membuka lewat Open preview dan trading) sampai
-  builder punya undangan dari Tread atau memegang minimal **1.000 TREAD**
-  (staking dihitung). Aplikasi terkunci dibatasi 1 aplikasi, dan orang lain
-  melihat 404. Itu keadaan platform, bukan bug.
-- Setelah terbuka, builder juga harus mengklaim public handle sebelum
-  pengguna lain bisa menghubungkan akunnya.
-- Kalau saldo TREAD turun di bawah 1.000 dan tidak ada undangan, aplikasi
-  terkunci lagi; order terbuka pengguna tetap di exchange mereka.
+- Anyone with a Tread account can deploy, but the app is **locked** (only the
+  builder can open it through Open preview and trade) until the builder has
+  an invite from Tread or holds at least **1,000 TREAD** (staked counts).
+  A locked builder is limited to 1 app, and everyone else sees a 404. That
+  is the platform's state, not a bug.
+- Once open, the builder must also claim a public handle before other users
+  can connect their accounts.
+- If the TREAD balance falls below 1,000 with no invite, the app locks
+  again; users' open orders stay at their exchanges.
 
-## Pengujian mode asli
+## Testing live mode
 
-Tidak ada testnet untuk builder luar dan menghubungkan akun dari localhost
-belum bekerja, jadi mode asli diuji di alamat aplikasi yang sudah terdeploy.
-Order pengujian adalah order sungguhan: pakai **sub-account kecil**, bukan
-akun utama, dan mulai dari jumlah terkecil yang diterima pasangan.
+There is no testnet for outside builders and connecting an account from
+localhost does not work yet, so live mode is tested at the deployed app's
+address. A test order is a real order: use a **small sub-account**, not your
+main account, and start with the smallest amount the pair accepts.
 
-## Jalan lokal (mode paper)
+## Run locally (paper mode)
 
 ```bash
 node server.mjs
-# buka http://localhost:8080
+# open http://localhost:8080
 ```
 
-Tanpa `npm install` dan tanpa id aplikasi dari platform, mode asli tampil
-nonaktif dengan penjelasan; mode paper tetap jalan penuh.
+Without `npm install` and without an app id from the platform, live mode
+shows as inactive with an explanation; paper mode works in full.

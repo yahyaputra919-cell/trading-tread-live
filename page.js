@@ -1,5 +1,5 @@
-// Paper trading crypto: harga live dari API publik Binance, saldo virtual di browser.
-// Tidak ada koneksi ke Tread/exchange dan tidak ada order asli yang bisa dipasang dari sini.
+// Paper crypto trading: live prices from the public Binance API, virtual balance in the browser.
+// No connection to Tread or any exchange, and no real order can be placed from here.
 
 const COINS = [
   { symbol: 'BTCUSDT', name: 'Bitcoin', short: 'BTC' },
@@ -10,7 +10,7 @@ const COINS = [
   { symbol: 'DOGEUSDT', name: 'Dogecoin', short: 'DOGE' },
 ];
 const START_CASH = 10000;
-const FEE = 0.001; // 0,1%
+const FEE = 0.001; // 0.1%
 const HOSTS = ['https://api.binance.com', 'https://data-api.binance.vision'];
 const STORE_KEY = 'paper-trading-tread-v1';
 
@@ -27,21 +27,21 @@ function load() {
       const parsed = JSON.parse(raw);
       if (typeof parsed.cash === 'number' && parsed.holdings && Array.isArray(parsed.history)) return parsed;
     }
-  } catch { /* mulai baru */ }
+  } catch { /* start fresh */ }
   return { cash: START_CASH, holdings: {}, history: [] };
 }
 function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* abaikan */ }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* ignore */ }
 }
 
 const usd = (n, digits = 2) =>
-  '$' + n.toLocaleString('id-ID', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  '$' + n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const priceFmt = (n) => {
   if (n >= 1000) return usd(n, 2);
   if (n >= 1) return usd(n, 3);
   return usd(n, 5);
 };
-const qtyFmt = (n) => n.toLocaleString('id-ID', { maximumFractionDigits: 8 });
+const qtyFmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 8 });
 const signed = (n) => (n >= 0 ? '+' : '−') + usd(Math.abs(n)).slice(0);
 const cls = (n) => (n >= 0 ? 'up' : 'down');
 
@@ -54,7 +54,7 @@ async function fetchJson(path) {
       return await res.json();
     } catch (e) { lastError = e; }
   }
-  throw lastError ?? new Error('Gagal mengambil harga');
+  throw lastError ?? new Error('Could not load prices');
 }
 
 async function refreshPrices() {
@@ -70,7 +70,7 @@ async function refreshPrices() {
 
 async function refreshChart() {
   const rows = await fetchJson(`/api/v3/klines?symbol=${selected}&interval=1h&limit=24`);
-  chartPoints = rows.map((r) => Number(r[4])); // harga penutupan
+  chartPoints = rows.map((r) => Number(r[4])); // closing price
 }
 
 function drawChart() {
@@ -108,7 +108,7 @@ function equity() {
 }
 
 function render() {
-  // Tombol pilihan koin
+  // Coin picker buttons
   const pairs = $('pairs');
   pairs.replaceChildren(...COINS.map((coin) => {
     const button = document.createElement('button');
@@ -135,7 +135,7 @@ function render() {
   const coin = COINS.find((c) => c.symbol === selected);
   const p = prices.get(selected);
   $('bigprice').textContent = p ? priceFmt(p.price) : '—';
-  $('chg24').textContent = p ? `${p.change24 >= 0 ? '▲ +' : '▼ '}${p.change24.toFixed(2)}% (24 jam)` : '—';
+  $('chg24').textContent = p ? `${p.change24 >= 0 ? '▲ +' : '▼ '}${p.change24.toFixed(2)}% (24h)` : '—';
   $('chg24').className = 'chg ' + (p ? cls(p.change24) : '');
   $('pairname').textContent = `${coin.name} (${coin.short}/USDT)`;
 
@@ -150,15 +150,15 @@ function render() {
   const holding = state.holdings[selected];
   if (p && amount > 0) {
     $('estimate').textContent =
-      `Beli ${usd(amount)} ≈ ${qtyFmt((amount * (1 - FEE)) / p.price)} ${coin.short}. ` +
-      `Kamu punya ${qtyFmt(holding?.qty ?? 0)} ${coin.short} (${usd((holding?.qty ?? 0) * p.price)}).`;
+      `Buying ${usd(amount)} ≈ ${qtyFmt((amount * (1 - FEE)) / p.price)} ${coin.short}. ` +
+      `You hold ${qtyFmt(holding?.qty ?? 0)} ${coin.short} (${usd((holding?.qty ?? 0) * p.price)}).`;
   } else {
-    $('estimate').textContent = 'Perkiraan dapat: —';
+    $('estimate').textContent = 'Estimated receive: —';
   }
   $('buy').disabled = !p;
   $('sell').disabled = !p || !(holding?.qty > 0);
 
-  // Kepemilikan
+  // Holdings
   const rows = Object.entries(state.holdings).filter(([, h]) => h.qty > 0);
   $('holdings-empty').hidden = rows.length > 0;
   $('holdings').replaceChildren(...rows.map(([symbol, h]) => {
@@ -184,13 +184,13 @@ function render() {
     return tr;
   }));
 
-  // Riwayat (terbaru di atas, maks 50 ditampilkan)
+  // History (newest first, at most 50 shown)
   $('history-empty').hidden = state.history.length > 0;
   $('history').replaceChildren(...state.history.slice(0, 50).map((t) => {
     const tr = document.createElement('tr');
     const cells = [
-      new Date(t.time).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
-      t.side === 'buy' ? 'BELI' : 'JUAL',
+      new Date(t.time).toLocaleString('en-US', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+      t.side === 'buy' ? 'BUY' : 'SELL',
       COINS.find((c) => c.symbol === t.symbol)?.short ?? t.symbol,
       priceFmt(t.price),
       qtyFmt(t.qty),
@@ -217,11 +217,11 @@ function trade(side) {
   const coin = COINS.find((c) => c.symbol === selected);
   const p = prices.get(selected)?.price;
   const amount = Number($('amount').value.replace(',', '.'));
-  if (!p) return say('Harga belum termuat, tunggu sebentar.', false);
-  if (!Number.isFinite(amount) || amount <= 0) return say('Isi jumlah USDT yang benar dulu.', false);
+  if (!p) return say('Prices have not loaded yet, please wait a moment.', false);
+  if (!Number.isFinite(amount) || amount <= 0) return say('Enter a valid USDT amount first.', false);
 
   if (side === 'buy') {
-    if (amount > state.cash) return say(`Saldo virtual tidak cukup. Sisa ${usd(state.cash)}.`, false);
+    if (amount > state.cash) return say(`Not enough virtual balance. You have ${usd(state.cash)} left.`, false);
     const qty = (amount * (1 - FEE)) / p;
     const h = state.holdings[selected] ?? { qty: 0, avgCost: 0 };
     h.avgCost = (h.qty * h.avgCost + amount) / (h.qty + qty);
@@ -229,19 +229,19 @@ function trade(side) {
     state.holdings[selected] = h;
     state.cash -= amount;
     state.history.unshift({ time: Date.now(), side, symbol: selected, price: p, qty, total: amount });
-    say(`Beli virtual ${qtyFmt(qty)} ${coin.short} seharga ${priceFmt(p)}.`);
+    say(`Paper-bought ${qtyFmt(qty)} ${coin.short} at ${priceFmt(p)}.`);
   } else {
     const h = state.holdings[selected];
     const ownedValue = (h?.qty ?? 0) * p;
-    if (!h || h.qty <= 0) return say(`Kamu belum punya ${coin.short} virtual.`, false);
-    if (amount > ownedValue) return say(`Nilai ${coin.short} kamu hanya ${usd(ownedValue)}.`, false);
+    if (!h || h.qty <= 0) return say(`You do not hold any paper ${coin.short} yet.`, false);
+    if (amount > ownedValue) return say(`Your ${coin.short} is only worth ${usd(ownedValue)}.`, false);
     const qty = amount / p;
     const received = amount * (1 - FEE);
     h.qty -= qty;
     if (h.qty < 1e-12) delete state.holdings[selected];
     state.cash += received;
     state.history.unshift({ time: Date.now(), side, symbol: selected, price: p, qty, total: received });
-    say(`Jual virtual ${qtyFmt(qty)} ${coin.short}, masuk ${usd(received)} ke saldo virtual.`);
+    say(`Paper-sold ${qtyFmt(qty)} ${coin.short}, ${usd(received)} added to your virtual balance.`);
   }
   save();
   render();
@@ -257,11 +257,11 @@ document.querySelectorAll('[data-pct]').forEach((button) => {
   });
 });
 $('reset').addEventListener('click', () => {
-  if (!confirm('Reset saldo virtual ke $10.000 dan hapus semua kepemilikan serta riwayat?')) return;
+  if (!confirm('Reset the virtual balance to $10,000 and delete all holdings and history?')) return;
   state = { cash: START_CASH, holdings: {}, history: [] };
   save();
   render();
-  say('Saldo virtual direset ke $10.000.');
+  say('Virtual balance reset to $10,000.');
 });
 
 async function tick(first = false) {
@@ -270,11 +270,11 @@ async function tick(first = false) {
     if (first || chartPoints.length === 0) await refreshChart();
     $('dot').className = 'dot';
     $('status').textContent =
-      'Harga live · diperbarui ' +
-      new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
+      'Live prices · updated ' +
+      new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' local time';
   } catch {
     $('dot').className = 'dot off';
-    $('status').textContent = 'Harga live belum bisa diambil, mencoba lagi…';
+    $('status').textContent = 'Live prices could not be loaded, retrying…';
   }
   render();
 }

@@ -1,7 +1,7 @@
-// Aplikasi trading untuk Deploy on Tread (deployontread.com).
-// Server hanya menyajikan halaman dan kit resmi Tread. Ia tidak memegang
-// data pengguna: koneksi Tread tiap pengguna tinggal di browser pengguna itu,
-// dan order asli hanya bisa dikirim dari klik pengguna di halamannya sendiri.
+// Trading app for Deploy on Tread (deployontread.com).
+// The server only serves the page and the official Tread kit. It holds no
+// user data: each user's Tread connection stays in that user's browser,
+// and a live order can only be sent from a click on their own page.
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 
@@ -9,9 +9,9 @@ const HTML = 'text/html; charset=utf-8';
 const SCRIPT = 'text/javascript; charset=utf-8';
 const here = (file) => new URL(file, import.meta.url);
 
-// Kit resmi Tread dipasang platform saat build (lihat package.json).
-// Kalau belum terpasang (mis. jalan lokal tanpa npm install), mode asli
-// nonaktif dan halaman tetap jalan untuk mode paper.
+// The official Tread kit is installed by the platform at build time (see package.json).
+// If it is not installed yet (e.g. running locally without npm install), live
+// mode is inactive and the page still works for paper mode.
 let kitFiles = new Map();
 try {
   const kit = (file) => new URL(file, import.meta.resolve('tread-apps'));
@@ -22,7 +22,7 @@ try {
     ['/kit/stream.js', [kit('stream.js'), SCRIPT]],
   ]);
 } catch {
-  console.log('Kit tread-apps belum terpasang: mode asli nonaktif, mode paper tetap jalan.');
+  console.log('tread-apps kit not installed yet: live mode inactive, paper mode still works.');
 }
 
 const files = new Map([
@@ -38,8 +38,8 @@ for (const [path, [file, type]] of files) {
   answers.set(path, { type, body: await readFile(file) });
 }
 
-// Halaman perlu id aplikasi dari platform. Jangan ambil dari alamat:
-// alamat bisa memakai nama pilihan, bukan id.
+// The page needs the app id from the platform. Do not take it from the address:
+// the address may use a chosen name, not the id.
 const settings = {
   appId: process.env.TREAD_APP_ID ?? '',
   gatewayUrl: process.env.TREAD_GATEWAY_URL ?? 'https://api.deployontread.com',
@@ -55,11 +55,11 @@ createServer((request, response) => {
 
   response.setHeader('Cache-Control', 'no-cache');
   response.setHeader('X-Content-Type-Options', 'nosniff');
-  // Tread menaruh kode sekali pakai di alamat saat pengguna kembali:
-  // jangan bocorkan ke situs lain.
+  // Tread puts a one-time code in the address when the user returns:
+  // do not leak it to other sites.
   response.setHeader('Referrer-Policy', 'no-referrer');
-  // Hanya skrip sendiri yang jalan. Harga paper dari API publik Binance,
-  // mode asli bicara ke gateway Tread dan app.tread.fi.
+  // Only our own scripts run. Paper prices come from the public Binance API,
+  // live mode talks to the Tread gateway and app.tread.fi.
   response.setHeader(
     'Content-Security-Policy',
     "default-src 'self'; connect-src https://api.binance.com https://data-api.binance.vision " +
@@ -77,5 +77,5 @@ createServer((request, response) => {
   }
   response.writeHead(200, { 'Content-Type': answer.type }).end(answer.body);
 }).listen(Number(process.env.PORT ?? 8080), '0.0.0.0', () => {
-  console.log(`Aplikasi trading jalan di port ${process.env.PORT ?? 8080}`);
+  console.log(`Trading app running on port ${process.env.PORT ?? 8080}`);
 });
